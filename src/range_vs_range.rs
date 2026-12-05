@@ -85,7 +85,12 @@ pub fn equity_range_vs_range(
     }
 
     let need = 5 - board.len();
-    let remaining = DECK_SIZE as u64 - u64::from(base_count) - 4;
+    let free = DECK_SIZE as u64 - u64::from(base_count);
+    if free < 4 {
+        // Двум непересекающимся парам комбо нужно четыре свободные карты.
+        return Err(EvalError::EmptyRange);
+    }
+    let remaining = free - 4;
     if remaining < need as u64 {
         return Err(EvalError::NotEnoughRemainingCards);
     }
@@ -168,7 +173,12 @@ pub fn equity_range_vs_range_mc(
     }
 
     let need = 5 - board.len();
-    let remaining = DECK_SIZE as u64 - u64::from(base_count) - 4;
+    let free = DECK_SIZE as u64 - u64::from(base_count);
+    if free < 4 {
+        // Двум непересекающимся парам комбо нужно четыре свободные карты.
+        return Err(EvalError::EmptyRange);
+    }
+    let remaining = free - 4;
     if remaining < need as u64 {
         return Err(EvalError::NotEnoughRemainingCards);
     }
@@ -274,7 +284,10 @@ fn choose(n: u64, k: u64) -> u64 {
     let k = k.min(n - k);
     let mut result: u128 = 1;
     for step in 0..k as u128 {
-        result = result * (u128::from(n) - step) / (step + 1);
+        let Some(product) = result.checked_mul(u128::from(n) - step) else {
+            return u64::MAX;
+        };
+        result = product / (step + 1);
     }
     u64::try_from(result).unwrap_or(u64::MAX)
 }
@@ -414,6 +427,11 @@ mod tests {
             choose(u64::MAX, 2),
             u64::MAX,
             "переполнение не оборачивается"
+        );
+        assert_eq!(
+            choose(u64::MAX, 5),
+            u64::MAX,
+            "промежуточное произведение не переполняется"
         );
     }
 }

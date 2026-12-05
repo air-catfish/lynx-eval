@@ -12,6 +12,15 @@ fn combo(text: &str) -> [lynx_eval::Card; 2] {
     hand::<2>(text)
 }
 
+/// Все 52 карты, кроме перечисленных.
+fn dead_except(keep: &str) -> Vec<lynx_eval::Card> {
+    let keep = cards(keep);
+    (0..52u8)
+        .filter_map(lynx_eval::Card::from_index)
+        .filter(|card| !keep.contains(card))
+        .collect()
+}
+
 #[test]
 fn single_combo_pair_matches_hand_equity() {
     // Девять мёртвых карт оставляют ровно одно комбо с каждой стороны:
@@ -265,5 +274,40 @@ fn dead_intersecting_hand_is_an_error() {
             &cards("As")
         ),
         Err(EvalError::DuplicateCard(cards("As")[0]))
+    );
+}
+
+#[test]
+fn too_few_free_cards_is_an_error_not_a_panic() {
+    // Свободны только Ad, Kd, Ac: комбо есть у обеих сторон, совместимых пар нет.
+    let board = cards("2c 7d 9h");
+    let dead = dead_except("2c 7d 9h Ad Kd Ac");
+    assert_eq!(dead.len(), 46);
+    let range = Range::parse("AKs").expect("AKs");
+
+    assert_eq!(
+        equity_range_vs_range(&range, &range, &board, &dead),
+        Err(EvalError::EmptyRange)
+    );
+    assert_eq!(
+        equity_range_vs_range_mc(&range, &range, &board, &dead, 1_000, 1),
+        Err(EvalError::EmptyRange)
+    );
+}
+
+#[test]
+fn not_enough_cards_left_for_the_runout_is_an_error() {
+    // Свободны Ad, Kd, Ac, Kc: совместимые пары есть, а борда из них не собрать.
+    let dead = dead_except("Ad Kd Ac Kc");
+    assert_eq!(dead.len(), 48);
+    let range = Range::parse("AKs").expect("AKs");
+
+    assert_eq!(
+        equity_range_vs_range(&range, &range, &[], &dead),
+        Err(EvalError::NotEnoughRemainingCards)
+    );
+    assert_eq!(
+        equity_range_vs_range_mc(&range, &range, &[], &dead, 1_000, 1),
+        Err(EvalError::NotEnoughRemainingCards)
     );
 }
