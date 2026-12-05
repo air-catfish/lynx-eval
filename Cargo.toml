@@ -1,12 +1,13 @@
 [package]
 name = "lynx-eval"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Fast, dependency-free 5-7 card poker hand evaluator and exact hand-vs-hand equity"
 license = "Apache-2.0"
 readme = "README.md"
 documentation = "https://docs.rs/lynx-eval"
+repository = "https://github.com/air-catfish/lynx-eval"
 keywords = ["poker", "hand-evaluator", "equity", "holdem", "cards"]
 categories = ["algorithms"]
 
