@@ -14,7 +14,7 @@ use lynx_eval::{Card, evaluate};
 #[test]
 #[ignore = "2 598 960 пятёрок; запускать в release"]
 fn five_card_hands_have_7462_classes() {
-    // Сырое значение HandValue: категория (3 бита) + пять рангов по 4 бита,
+    // Сырое значение HandValue: категория (4 бита, 0–8) + пять рангов по 4 бита,
     // максимум 0x8F_FFFF, поэтому хватает 2^24 бит.
     let words = (1usize << 24) / 64;
     let mut seen = vec![0u64; words];

@@ -1,8 +1,8 @@
 # lynx-eval
 
-Быстрый эвалюатор 5–7 карт, эквити «рука против руки», эквити против диапазона
-и диапазон против диапазона с весами и мёртвыми картами. Rust, без зависимостей
-и `unsafe`, Apache-2.0. Не солвер и не GTO.
+Fast 5–7 card hand evaluator, hand-vs-hand equity, equity against a range, and
+range-vs-range equity with weights and dead cards. Rust, dependency-free, no
+`unsafe`, Apache-2.0. Not a solver, not GTO.
 
 ```rust
 use lynx_eval::{Card, Range, equity_range_vs_range, equity_vs_hand, equity_vs_range};
@@ -15,20 +15,21 @@ println!("{:.1}%", equity.hero_equity() * 100.0);
 
 let range = Range::parse("22+, A2s+, KQo:0.8").unwrap();
 let range_equity = equity_vs_range(hero, &flop, &range, &[]).unwrap();
-println!("{:.1}% против диапазона", range_equity.hero_equity() * 100.0);
+println!("{:.1}% vs range", range_equity.hero_equity() * 100.0);
 
-// Диапазон против диапазона: только совместимые пары комбо.
+// Range vs range: only compatible combo pairs.
 let hero_range = Range::parse("QQ+, AKs").unwrap();
 let villain_range = Range::parse("JJ+, AQs+").unwrap();
 let duel = equity_range_vs_range(&hero_range, &villain_range, &flop, &[]).unwrap();
 println!("{:.1}% / {:.1}%", duel.hero_equity * 100.0, duel.villain_equity * 100.0);
 ```
 
-Точный перебор — на флопе/тёрне/ривере, пока работа укладывается в
-`EXACT_COMPARISON_BUDGET` (5 млн сравнений «пара комбо × ранаут»). Иначе —
-`equity_vs_range_mc` / `equity_range_vs_range_mc` с `samples`, `seed` и
-`exact: false`. `dead` — известные мёртвые карты: они выкидываются из колоды и
-из комбо обеих сторон.
+Exact enumeration covers every board for hand-vs-hand; hand-vs-range and
+range-vs-range are exact on flop/turn/river, with range-vs-range bounded by
+`EXACT_COMPARISON_BUDGET` (5M combo-pair × runout comparisons). Otherwise use
+`equity_vs_range_mc` / `equity_range_vs_range_mc` with `samples`, `seed`, and
+`exact: false`. `dead` — known dead cards: removed from the deck and from combos
+on both sides.
 
-Тесты: `cargo test`; 7462 класса — `cargo test --release -- --ignored`.
-Документация API — `cargo doc --open`; пример — `cargo run --example equity_range`.
+Tests: `cargo test`; all 7462 hand classes — `cargo test --release -- --ignored`.
+API docs: `cargo doc --open`; example: `cargo run --example equity_range`.
