@@ -498,11 +498,9 @@ fn parse_weight(text: &str) -> Result<u16, RangeError> {
     if !value.is_finite() || value < 0.0 {
         return Err(RangeError::BadWeight(text.to_string()));
     }
-    let normalized = if percent || value > 1.0 {
-        value / 100.0
-    } else {
-        value
-    };
+    // Без `%` вес — доля `0..=1`; проценты только с явным `%`. Раньше число > 1
+    // молча считалось процентами, из-за чего `AA:1` давал 100%, а `AA:1.5` — 1.5%.
+    let normalized = if percent { value / 100.0 } else { value };
     if normalized > 1.0 {
         return Err(RangeError::BadWeight(text.to_string()));
     }

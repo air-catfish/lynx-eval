@@ -43,6 +43,26 @@ fn parses_weights_and_empty() {
 }
 
 #[test]
+fn weight_without_percent_is_a_fraction_never_a_silent_percent() {
+    // Регрессия: число > 1 без `%` раньше трактовалось как проценты,
+    // и `AA:1.5` молча превращалось в вес 1.5%.
+    for bad in ["AA:1.5", "AA:1.0000001", "AA:2", "AA:50", "AA:100"] {
+        assert!(
+            matches!(Range::parse(bad), Err(RangeError::BadWeight(_))),
+            "{bad} должен быть ошибкой: проценты пишутся только с %"
+        );
+    }
+    let full = Range::parse("AA:1").expect("AA:1").matrix();
+    let pct = Range::parse("AA:100%").expect("AA:100%").matrix();
+    let half = Range::parse("AA:0.5").expect("AA:0.5").matrix();
+    let half_pct = Range::parse("AA:50%").expect("AA:50%").matrix();
+    assert_eq!(full, pct);
+    assert_eq!(full[12 * 13 + 12], 1000);
+    assert_eq!(half, half_pct);
+    assert_eq!(half[12 * 13 + 12], 500);
+}
+
+#[test]
 fn rejects_bad_notation() {
     assert!(matches!(Range::parse("AK"), Err(RangeError::BadClass(_))));
     assert!(matches!(Range::parse("AXs"), Err(RangeError::BadClass(_))));

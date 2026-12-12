@@ -151,9 +151,10 @@ impl Prepared {
         let mut deck = [ZERO_CARD; DECK_SIZE];
         let mut len = 0;
         for index in 0..DECK_SIZE as u8 {
-            if seen & (1u64 << index) == 0
-                && let Some(card) = Card::from_index(index)
-            {
+            if seen & (1u64 << index) != 0 {
+                continue;
+            }
+            if let Some(card) = Card::from_index(index) {
                 deck[len] = card;
                 len += 1;
             }
