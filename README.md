@@ -33,3 +33,10 @@ on both sides.
 
 Tests: `cargo test`; all 7462 hand classes — `cargo test --release -- --ignored`.
 API docs: `cargo doc --open`; example: `cargo run --example equity_range`.
+
+## Terminal UI / CLI
+
+[`lynx-cli/`](lynx-cli/) is a separate crate (the library stays dependency-free): an equity
+calculator, a live 13×13 range grid and built-in self-checks (`lynx check`) that verify the
+engine against known poker mathematics, in English and Russian. See
+[`lynx-cli/README.md`](lynx-cli/README.md).

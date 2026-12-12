@@ -1,0 +1,27 @@
+[package]
+name = "lynx-cli"
+version = "0.1.0"
+edition = "2024"
+# ratatui 0.30 требует 1.88. Библиотека lynx-eval при этом остаётся на 1.85:
+# CLI — отдельный крейт именно поэтому.
+rust-version = "1.88"
+description = "Terminal UI and CLI for lynx-eval: equity, range grid, built-in self-checks (EN/RU)"
+license = "Apache-2.0"
+repository = "https://github.com/air-catfish/lynx-eval"
+publish = false
+
+[[bin]]
+name = "lynx"
+path = "src/main.rs"
+
+[dependencies]
+lynx-eval = { path = ".." }
+ratatui = "0.30"
+
+# Отдельный workspace: у библиотеки ноль зависимостей, и тащить в неё ratatui
+# через общий Cargo.lock мы не хотим.
+[workspace]
+
+# Точный перебор в debug-сборке медленный; библиотеку всегда собираем оптимизированной.
+[profile.dev.package.lynx-eval]
+opt-level = 3

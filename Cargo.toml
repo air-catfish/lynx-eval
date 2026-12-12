@@ -10,5 +10,7 @@ documentation = "https://docs.rs/lynx-eval"
 repository = "https://github.com/air-catfish/lynx-eval"
 keywords = ["poker", "hand-evaluator", "equity", "holdem", "cards"]
 categories = ["algorithms"]
+# Не публикуем CI и отдельный крейт lynx-cli (вложенные пакеты Cargo исключает сам).
+exclude = [".github/", "lynx-cli/"]
 
 [dependencies]
